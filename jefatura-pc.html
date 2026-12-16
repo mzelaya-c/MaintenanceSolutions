@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Control - Jefatura | Gestión de Fallas</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --panel: #141416;
+      --card: #1b1b1e;
+      --card-hover: #222226;
+      --border: #2e2e33;
+      --gray: #3a3a40;
+      --gray-hover: #4a4a52;
+      --text: #f2f2f2;
+      --muted: #8d8d96;
+      --alert: #e5484d;
+      --alert-hover: #f06267;
+      --alert-dark: #3b1719;
+      --ok: #46a758;
+      --ok-dark: #162e1c;
+      --warn: #f5a623;
+      --warn-dark: #36260d;
+      --accent: #4c8dff;
+      --accent-hover: #6ba1ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #242429 0%, #0d0d0f 100%);
+      border-bottom: 2px solid var(--alert);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--alert);
+      border: 2px solid var(--alert-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      text-align: right;
+    }
+
+    .clock {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sync-status {
+      font-size: 0.82rem;
+      color: var(--ok);
+      margin-top: 2px;
+    }
+
+    .sync-status.error {
+      color: var(--alert);
+    }
+
+    /* Config Warning Banner */
+    #configBanner {
+      display: none;
+      background: #42181a;
+      border-bottom: 1px solid var(--alert);
+      color: #ffd6d8;
+      padding: 10px 28px;
+      font-size: 0.9rem;
+    }
+
+    /* Main Container */
+    main {
+      padding: 20px 28px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* KPIs & Toolbar */
+    .top-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr)) 1.6fr;
+      gap: 14px;
+      margin-bottom: 22px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .top-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-stripe {
+      height: 3px;
+      width: 100%;
+    }
+
+    .kpi-body {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-icon {
+      font-size: 1.7rem;
+    }
+
+    .controls-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--gray);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--gray-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-alert {
+      background: var(--alert);
+    }
+    .btn-alert:hover:not(:disabled) {
+      background: var(--alert-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-ok {
+      background: var(--ok);
+    }
+    .btn-ok:hover:not(:disabled) {
+      background: #55bd68;
+    }
+
+    .sim-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sim-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .section-bar {
+      width: 4px;
+      height: 18px;
+      background: var(--alert);
+      border-radius: 2px;
+    }
+
+    .section-bar.accent {
+      background: var(--accent);
+    }
+
+    /* New Fault Form */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input[type="text"], textarea {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    /* Active Fault Cards */
+    .faults-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-box .check {
+      font-size: 2.2rem;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+
+    .fault-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--alert);
+      border-radius: 8px;
+      padding: 16px;
+      transition: background 0.15s ease;
+    }
+
+    .fault-card:hover {
+      background: var(--card-hover);
+    }
+
+    .fault-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Machine name in large text */
+    .fault-machine {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* Fault description in smaller text + ID */
+    .fault-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .fault-type {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--alert-hover);
+    }
+
+    .fault-id-badge {
+      background: var(--gray);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .fault-desc {
+      font-size: 0.88rem;
+      color: #cfcfd6;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .fault-action {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .fault-timer {
+      text-align: right;
+      min-width: 115px;
+    }
+
+    .fault-timer .detected {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .fault-timer .elapsed {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Technician Assignment Bar inside Fault Card */
+    .assign-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .assigned-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .assigned-pill.unassigned {
+      background: var(--alert-dark);
+      color: #ff9b9e;
+      border: 1px solid #6e272b;
+    }
+
+    .assigned-pill.assigned {
+      background: #172844;
+      color: #9ec2ff;
+      border: 1px solid #2b4c80;
+    }
+
+    .assign-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .assign-controls select {
+      min-width: 260px;
+      max-width: 100%;
+    }
+
+    /* Right Column: Technicians & Machine Status */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tech-item {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tech-item:last-child {
+      border-bottom: none;
+    }
+
+    .tech-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tech-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .tech-spec {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .badge-libre {
+      background: var(--ok-dark);
+      color: #7ee292;
+      border: 1px solid #2d6a3a;
+    }
+
+    .badge-ocupado {
+      background: var(--alert-dark);
+      color: #ff9498;
+      border: 1px solid #7a292d;
+    }
+
+    .tech-queue-info {
+      font-size: 0.79rem;
+      color: #c5c5ce;
+      background: var(--panel);
+      padding: 5px 9px;
+      border-radius: 5px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .machine-row {
+      padding: 9px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .machine-row:last-child {
+      border-bottom: none;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    /* History Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 2px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-toolbar {
+      padding: 12px 22px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      flex: 1;
+      padding: 0 22px 16px 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--gray);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #17171a;
+    }
+
+    .modal-footer {
+      padding: 10px 22px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Toast feedback */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #232329;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 1200;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">!</div>
+      <div>
+        <h1>CENTRO DE CONTROL — JEFATURA</h1>
+        <p>Monitoreo de maquinaria robótica y asignación de técnicos en tiempo real</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="clock" id="clockText">--/--/---- --:--:--</div>
+      <div class="sync-status" id="syncStatus">● Conectando con Firebase Firestore...</div>
+    </div>
+  </header>
+
+  <div id="configBanner">
+    ⚠ <strong>Atención:</strong> Aún no has pegado las claves de tu proyecto Firebase en <code>firebaseConfig</code> dentro de <code>jefatura_pc.html</code>. Edita el archivo con tus credenciales de Firebase Console para activar la sincronización en tiempo real.
+  </div>
+
+  <main>
+    <!-- KPIs & Simulator Controls -->
+    <section class="top-bar">
+      <div class="kpi-card">
+        <div class="kpi-stripe" style="background: var(--alert);"></div>
+        <div class="kpi-body">
+          <div>
+            <div class="kpi-title">FALLAS ACTIVAS</div>
+            <div class="kpi-value" id="kpiActivas">0</div>
+          </div>
+          <div class="kpi-icon" style="color: var(--alert);">⚠</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-stripe" style="background: var(--warn);"></div>
+        <div class="kpi-body">
+          <div>
+            <div class="kpi-title">MÁQUINAS AFECTADAS</div>
+            <div class="kpi-value" id="kpiAfectadas">0</div>
+          </div>
+          <div class="kpi-icon" style="color: var(--warn);">⚙</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-stripe" style="background: var(--ok);"></div>
+        <div class="kpi-body">
+          <div>
+            <div class="kpi-title">RESUELTAS</div>
+            <div class="kpi-value" id="kpiResueltas">0</div>
+          </div>
+          <div class="kpi-icon" style="color: var(--ok);">✔</div>
+        </div>
+      </div>
+
+      <div class="controls-card">
+        <div class="btn-row">
+          <button type="button" class="btn-alert" id="btnSimular">＋ Simular falla aleatoria</button>
+          <button type="button" class="btn-accent" id="btnHistorial">📋 Historial completo</button>
+        </div>
+        <div class="sim-options">
+          <label>
+            <input type="checkbox" id="chkAutoSim" />
+            Auto-simular cada 45 s
+          </label>
+          <span id="autoCountdown">Auto-simulación en pausa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-column Main Workspace -->
+    <section class="workspace">
+      <!-- Left Column: New Fault Form + Active Faults List -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-bar accent"></span>
+            <span>Registrar nueva falla</span>
+          </div>
+        </div>
+
+        <form class="form-card" id="newFaultForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="field-label" for="selMachine">Máquina robótica / industrial</label>
+              <select id="selMachine" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="selFaultType">Tipo de falla (catálogo específico)</label>
+              <select id="selFaultType" required></select>
+            </div>
+
+            <div class="form-group full" id="customTitleGroup" style="display: none;">
+              <label class="field-label" for="inpCustomTitle">Nombre de la falla personalizada</label>
+              <input type="text" id="inpCustomTitle" placeholder="Ej.: Falla en servoválvula auxiliar" />
+            </div>
+
+            <div class="form-group full">
+              <label class="field-label" for="txtFaultDesc">Descripción detallada de la falla</label>
+              <textarea id="txtFaultDesc" required></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label class="field-label" for="txtFaultAction">Acción recomendada para el técnico</label>
+              <input type="text" id="txtFaultAction" required />
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn-alert" id="btnCreateFault">＋ Registrar falla en sistema</button>
+          </div>
+        </form>
+
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-bar"></span>
+            <span>Fallas activas (asignación de técnicos)</span>
+          </div>
+          <span style="font-size: 0.8rem; color: var(--muted);">El cierre de fallas lo realiza el técnico desde su celular</span>
+        </div>
+
+        <div class="faults-list" id="activeFaultsContainer">
+          <div class="empty-box">
+            <div class="check">✔</div>
+            <div>Sin fallas activas · operación normal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Technicians Status & Machines Status -->
+      <aside class="side-stack">
+        <div>
+          <div class="section-header">
+            <div class="section-title">
+              <span class="section-bar accent"></span>
+              <span>Técnicos disponibles y carga</span>
+            </div>
+          </div>
+          <div class="panel-card" id="techniciansContainer">
+            <div class="tech-item" style="color: var(--muted);">Cargando técnicos...</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div class="section-title">
+              <span class="section-bar"></span>
+              <span>Estado de máquinas</span>
+            </div>
+          </div>
+          <div class="panel-card" id="machinesStatusContainer"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">HISTORIAL COMPLETO DE FALLAS</h2>
+          <p style="font-size: 0.82rem; color: var(--muted);">Registro sincronizado de fallas activas, técnicos asignados y resoluciones</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-accent" id="btnExportCsv">⬇ Exportar a Excel (CSV)</button>
+          <button type="button" id="btnCloseModal">✕ Cerrar</button>
+        </div>
+      </div>
+
+      <div class="modal-toolbar">
+        <div class="filter-group">
+          <button type="button" class="btn-accent filter-btn" data-filter="Todas">Todas</button>
+          <button type="button" class="filter-btn" data-filter="Activas">Activas</button>
+          <button type="button" class="filter-btn" data-filter="Resueltas">Resueltas</button>
+        </div>
+        <input type="text" id="inpHistorySearch" placeholder="Buscar por ID, máquina, falla o técnico..." style="min-width: 280px;" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>ID</th>
+              <th>Máquina</th>
+              <th>Falla</th>
+              <th>Técnico</th>
+              <th>Detectada</th>
+              <th>Resuelta</th>
+              <th>Duración</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer" id="historySummary">Total registradas: 0</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Firebase Modular SDK v10 (CDN - zero build step required) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      getDocs,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION (Replace with your project's Web Config keys)
+    // =========================================================================
+    const firebaseConfig = {
+    apiKey: "AIzaSyDT5-gR06_EzJL7OnVpgFE6wzf5X2zCe4Q",
+    authDomain: "notificador-fallas-demo.firebaseapp.com",
+    projectId: "notificador-fallas-demo",
+    storageBucket: "notificador-fallas-demo.firebasestorage.app",
+     messagingSenderId: "632962915510",
+    appId: "1:632962915510:web:e04f79387555c295139a17"
+    };
+
+    if (firebaseConfig.apiKey === "TU_API_KEY") {
+      document.getElementById("configBanner").style.display = "block";
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // =========================================================================
+    // 2. MACHINE & REALISTIC FAULT CATALOG (3 original + 6 new machines)
+    // =========================================================================
+    const CATALOGO_MAQUINAS = {
+      // --- 3 Original Machines from Python project ---
+      "Robot Soldador R-01": [
+        {
+          tipo: "Motor trabado",
+          descripcion: "El servomotor del eje principal no gira o se detuvo bajo carga por obstrucción mecánica o sobrecorriente.",
+          accion: "Detener la celda, desenergizar el controlador y revisar el eje y la carga antes de reiniciar."
+        },
+        {
+          tipo: "Malfunción codo mecánico",
+          descripcion: "La articulación del codo del robot soldador no alcanza la trayectoria programada con precisión.",
+          accion: "Revisar lubricación de la articulación y el encoder; recalibrar punto cero (TCP)."
+        },
+        {
+          tipo: "Sobrecalentamiento",
+          descripcion: "La fuente de poder de soldadura o servoamplificador superó la temperatura máxima de operación.",
+          accion: "Pausar ciclo de soldadura, limpiar filtros de ventilación y esperar descenso térmico."
+        },
+        {
+          tipo: "Falla en alimentación de alambre MIG",
+          descripcion: "Atasco o deslizamiento del hilo de aporte en los rodillos devanadores durante el cordón.",
+          accion: "Verificar presión de rodillos, reemplazar boquilla de contacto y limpiar camisa guía."
+        },
+        {
+          tipo: "Arco eléctrico inestable en antorcha",
+          descripcion: "Fluctuación severa de corriente y pérdida de gas protector CO2/Argón en la antorcha.",
+          accion: "Inspeccionar caudalímetro de gas, cable de masa y estado de la tobera."
+        }
+      ],
+      "Brazo Paletizador B-07": [
+        {
+          tipo: "Malfunción codo mecánico",
+          descripcion: "Holgura o vibración anómala en el brazo articulado al elevar cajas hacia el pallet.",
+          accion: "Verificar reductores armónicos, par de apriete y reejecutar rutina de calibración."
+        },
+        {
+          tipo: "Sensor de posición desconectado",
+          descripcion: "Se perdió la señal del encoder/final de carrera en la base giratoria del paletizador.",
+          accion: "Revisar cableado M12, reconectar y ejecutar prueba de referencia (homing)."
+        },
+        {
+          tipo: "Pérdida de vacío en ventosas de agarre",
+          descripcion: "El vacuostato no alcanza la depresión mínima para sostener la carga durante el traslado.",
+          accion: "Revisar ventosas de silicona agrietadas, mangueras neumáticas y generador Venturi."
+        },
+        {
+          tipo: "Descalibración de eje rotatorio Z",
+          descripcion: "Desfase angular de 4° en la muñeca giratoria al depositar la capa superior del pallet.",
+          accion: "Verificar correa dentada del eje Z y actualizar offset en el panel HMI."
+        }
+      ],
+      "Cinta Transportadora C-03": [
+        {
+          tipo: "Motor trabado",
+          descripcion: "El motorreductor de tracción se bloqueó por sobrecorriente térmica.",
+          accion: "Desenergizar tablero, retirar obstrucción bajo los rodillos y rearmar guardamotor."
+        },
+        {
+          tipo: "Sobrecalentamiento",
+          descripcion: "Temperatura elevada en rodamientos del tambor motriz tras operación continua.",
+          accion: "Detener línea, verificar alineación y engrasar rodamientos de chumacera."
+        },
+        {
+          tipo: "Desalineación y patinaje de banda",
+          descripcion: "La banda transportadora se desplaza lateralmente hacia el bastidor y pierde tracción.",
+          accion: "Ajustar tensores laterales del tambor de cola y limpiar superficie de rodillos."
+        },
+        {
+          tipo: "Sensor fotoeléctrico de conteo obstruido",
+          descripcion: "La fotocélula de fin de línea permanece activa continuamente sin paso de piezas.",
+          accion: "Limpiar lente óptico, verificar reflector y comprobar voltaje de salida PNP."
+        }
+      ],
+
+      // --- 6 New Industrial Machines with Tailored Faults ---
+      "Prensa Hidráulica P-12": [
+        {
+          tipo: "Presión hidráulica baja",
+          descripcion: "La presión del circuito principal cayó por debajo de los 180 bar requeridos para estampado.",
+          accion: "Revisar nivel de aceite hidráulico, filtro de succión y estado de la bomba de pistones."
+        },
+        {
+          tipo: "Fuga de aceite en cilindro principal",
+          descripcion: "Pérdida visible de fluido hidráulico en los retenes del vástago superior.",
+          accion: "Bajar el carro a punto muerto inferior, despresurizar y programar cambio de sellos."
+        },
+        {
+          tipo: "Falla en válvula proporcional de alivio",
+          descripcion: "La electroválvula proporcional no responde a la consigna analógica de fuerza.",
+          accion: "Medir señal 0-10V en bobina, limpiar corredera y purgar aire del bloque hidráulico."
+        },
+        {
+          tipo: "Barrera óptica de seguridad interrumpida",
+          descripcion: "Fallo de sincronismo en la cortina fotoeléctrica frontal impide iniciar el ciclo.",
+          accion: "Verificar alineación emisor-receptor y estado del relé de seguridad."
+        }
+      ],
+      "Torno CNC T-04": [
+        {
+          tipo: "Vibración excesiva en husillo principal",
+          descripcion: "Acelerómetro detecta vibración fuera de tolerancia al superar las 3.200 RPM.",
+          accion: "Verificar balanceo del plato de garras, sujeción de pieza y rodamientos del husillo."
+        },
+        {
+          tipo: "Bomba de refrigerante sin caudal",
+          descripcion: "Ausencia de taladrina en la zona de corte con riesgo de fractura de herramienta.",
+          accion: "Limpiar filtro de virutas en el tanque, purgar bomba y verificar nivel de refrigerante."
+        },
+        {
+          tipo: "Error de indexación en torreta portaherramientas",
+          descripcion: "La torreta hidráulica no enclava en la posición solicitada por el programa G-Code.",
+          accion: "Revisar sensor de bloqueo de torreta y presión del actuador de indexado."
+        },
+        {
+          tipo: "Desgaste crítico detectado en inserto de corte",
+          descripcion: "Incremento de consumo de corriente en eje X indica filo fracturado en herramienta T03.",
+          accion: "Pausar ciclo, reemplazar placa de carburo y compensar desgaste en tabla de offsets."
+        }
+      ],
+      "Robot Pintor RP-02": [
+        {
+          tipo: "Boquilla pulverizadora obstruida",
+          descripcion: "Patrón de abanico irregular y caída de flujo en pistola electrostática.",
+          accion: "Ejecutar ciclo automático de lavado con solvente y limpiar cabezal de aire."
+        },
+        {
+          tipo: "Caída de presión en línea neumática de atomización",
+          descripcion: "Presión de aire comprimido inferior a 4.5 bar en regulador de cabina.",
+          accion: "Revisar trampa de agua, filtro coalescente y posibles fugas en manguera espiral."
+        },
+        {
+          tipo: "Sensor de viscosidad de pintura fuera de rango",
+          descripcion: "La viscosidad supera los 24 segundos copa Ford, generando piel de naranja.",
+          accion: "Ajustar proporción de diluyente en tanque agitado y recalibrar viscosímetro."
+        },
+        {
+          tipo: "Falla en extractor de cabina de pintura",
+          descripcion: "Presostato diferencial indica flujo de extracción insuficiente en cabina.",
+          accion: "Inspeccionar saturación de filtros de fibra de vidrio y correa del ventilador."
+        }
+      ],
+      "Cortadora Láser CL-09": [
+        {
+          tipo: "Temperatura alta en chiller de enfriamiento láser",
+          descripcion: "El agua desionizada del resonador superó los 26 °C de alarma térmica.",
+          accion: "Limpiar condensador del chiller, verificar nivel de agua y caudal del circuito."
+        },
+        {
+          tipo: "Lente focal con contaminación óptica",
+          descripcion: "Aumento de temperatura en el cabezal por residuos adheridos al vidrio protector.",
+          accion: "Extraer cartucho óptico en ambiente limpio e inspeccionar/reemplazar lente protector."
+        },
+        {
+          tipo: "Baja presión de gas auxiliar (Nitrógeno)",
+          descripcion: "Presión de corte insuficiente para chapa de acero inoxidable de 4 mm.",
+          accion: "Conmutar banco de cilindros de nitrógeno y revisar regulador de alta presión."
+        },
+        {
+          tipo: "Error de seguimiento capacitivo en cabezal",
+          descripcion: "El sensor de altura no detecta la distancia constante respecto a la lámina metálica.",
+          accion: "Revisar boquilla de cobre, cable coaxial RF y recalibrar sensor capacitivo."
+        }
+      ],
+      "Vehículo Guiado Autónomo AGV-05": [
+        {
+          tipo: "Batería crítica bajo 15% sin retorno a base",
+          descripcion: "El AGV quedó detenido en pasillo B por falla de acoplamiento en estación de carga.",
+          accion: "Conducir en modo manual hacia cargador y limpiar contactos de carga rápida."
+        },
+        {
+          tipo: "Escáner LiDAR frontal bloqueado o sucio",
+          descripcion: "Zona de seguridad activa permanentemente por obstrucción en ventana óptica del láser.",
+          accion: "Limpiar visor del escáner LiDAR con paño de microfibra y verificar ausencia de obstáculos."
+        },
+        {
+          tipo: "Pérdida de enlace Wi-Fi industrial con controlador",
+          descripcion: "Timeout de comunicación con el servidor de gestión de flota superior a 3 segundos.",
+          accion: "Verificar roaming en Access Point de nave industrial y antena del AGV."
+        },
+        {
+          tipo: "Desviación de ruta magnética / SLAM",
+          descripcion: "El vehículo perdió referencia de localización respecto a los reflectores de planta.",
+          accion: "Reposicionar AGV en punto de referencia conocido y reiniciar mapa de navegación."
+        }
+      ],
+      "Empacadora Automática EA-06": [
+        {
+          tipo: "Resistencia de sellado térmico sin temperatura",
+          descripcion: "La mordaza horizontal no alcanza los 165 °C configurados para sellado de bolsa.",
+          accion: "Verificar relé de estado sólido (SSR), termopar tipo K y continuidad de resistencia."
+        },
+        {
+          tipo: "Atasco de lámina de film en rodillo tensor",
+          descripcion: "Bobina de polipropileno enredada en el cuello formador de la empacadora.",
+          accion: "Abrir guarda de seguridad, retirar film atascado y reinsertar según diagrama."
+        },
+        {
+          tipo: "Falla en servomotor de corte transversal",
+          descripcion: "Alarma de sobreposición en cuchilla rotativa de corte de paquetes.",
+          accion: "Limpiar residuos adheridos en cuchilla y ejecutar puesta a cero del servodrive."
+        },
+        {
+          tipo: "Tolva de alimentación sin producto detectado",
+          descripcion: "Sensor capacitivo de nivel mínimo detuvo la dosificación automática.",
+          accion: "Verificar compuerta de descarga superior y reabastecer tolva de alimentación."
+        }
+      ]
+    };
+
+    // Preloaded Latin American Technicians
+    const PRELOADED_TECHNICIANS = [
+      { id: "tec_01", nombre: "Carlos Mendoza", especialidad: "Robótica y Soldadura" },
+      { id: "tec_02", nombre: "Valeria Rojas", especialidad: "Automatización y Neumática" },
+      { id: "tec_03", nombre: "Diego Morales", especialidad: "Sistemas Hidráulicos y CNC" },
+      { id: "tec_04", nombre: "Camila Herrera", especialidad: "Electromecánica Industrial" }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let technicians = [];
+    let allFaults = [];
+    let historyFilter = "Todas";
+    let autoSimSeconds = 45;
+    let isConnected = false;
+
+    // =========================================================================
+    // 4. DOM REFERENCES
+    // =========================================================================
+    const selMachine = document.getElementById("selMachine");
+    const selFaultType = document.getElementById("selFaultType");
+    const customTitleGroup = document.getElementById("customTitleGroup");
+    const inpCustomTitle = document.getElementById("inpCustomTitle");
+    const txtFaultDesc = document.getElementById("txtFaultDesc");
+    const txtFaultAction = document.getElementById("txtFaultAction");
+    const activeFaultsContainer = document.getElementById("activeFaultsContainer");
+    const techniciansContainer = document.getElementById("techniciansContainer");
+    const machinesStatusContainer = document.getElementById("machinesStatusContainer");
+    const syncStatusEl = document.getElementById("syncStatus");
+
+    // =========================================================================
+    // 5. HELPER FUNCTIONS
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function formatDateTime(ms) {
+      if (!ms) return "—";
+      const d = new Date(ms);
+      return d.toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+        " " + d.toLocaleTimeString("es-CL", { hour12: false });
+    }
+
+    function formatDuration(seconds) {
+      const safe = Math.max(0, Math.floor(seconds));
+      const h = Math.floor(safe / 3600);
+      const m = Math.floor((safe % 3600) / 60);
+      const s = safe % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function getActiveFaults() {
+      return allFaults
+        .filter((f) => f.estado === "activa")
+        .sort((a, b) => (b.creadaEnMs || 0) - (a.creadaEnMs || 0));
+    }
+
+    function getResolvedFaults() {
+      return allFaults.filter((f) => f.estado === "resuelta");
+    }
+
+    /**
+     * Returns active faults assigned to a given technician sorted FIFO:
+     * index 0 = currently being attended ("En atención")
+     * index 1 = "En cola #1"
+     * index 2 = "En cola #2"
+     */
+    function getTechAssignedFaults(techId) {
+      return allFaults
+        .filter((f) => f.estado === "activa" && f.tecnicoId === techId)
+        .sort((a, b) => (a.asignadaEnMs || a.creadaEnMs || 0) - (b.asignadaEnMs || b.creadaEnMs || 0));
+    }
+
+    // =========================================================================
+    // 6. INITIALIZE MACHINE & FAULT CATALOG DROPDOWNS
+    // =========================================================================
+    function initCatalogForm() {
+      const machines = Object.keys(CATALOGO_MAQUINAS);
+      selMachine.innerHTML = machines
+        .map((m) => `<option value="${m}">${m}</option>`)
+        .join("");
+
+      selMachine.addEventListener("change", populateFaultsForSelectedMachine);
+      selFaultType.addEventListener("change", applySelectedFaultDetails);
+
+      populateFaultsForSelectedMachine();
+    }
+
+    function populateFaultsForSelectedMachine() {
+      const machine = selMachine.value;
+      const faults = CATALOGO_MAQUINAS[machine] || [];
+
+      selFaultType.innerHTML = faults
+        .map((f, idx) => `<option value="${idx}">${f.tipo}</option>`)
+        .join("") + `<option value="CUSTOM">Otra falla (escribir manualmente)...</option>`;
+
+      applySelectedFaultDetails();
+    }
+
+    function applySelectedFaultDetails() {
+      const machine = selMachine.value;
+      const val = selFaultType.value;
+
+      if (val === "CUSTOM") {
+        customTitleGroup.style.display = "flex";
+        inpCustomTitle.required = true;
+        inpCustomTitle.value = "";
+        txtFaultDesc.value = "";
+        txtFaultAction.value = "Inspeccionar el equipo y aplicar protocolo de seguridad industrial.";
+      } else {
+        customTitleGroup.style.display = "none";
+        inpCustomTitle.required = false;
+        const entry = (CATALOGO_MAQUINAS[machine] || [])[Number(val)];
+        if (entry) {
+          txtFaultDesc.value = entry.descripcion;
+          txtFaultAction.value = entry.accion;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. FIRESTORE INITIALIZATION & REAL-TIME LISTENERS
+    // =========================================================================
+    async function seedTechniciansIfNeeded() {
+      const snap = await getDocs(collection(db, "technicians"));
+      if (snap.empty) {
+        for (const tech of PRELOADED_TECHNICIANS) {
+          await setDoc(doc(db, "technicians", tech.id), {
+            ...tech,
+            estado: "Libre"
+          });
+        }
+      }
+    }
+
+    async function getNextFaultId() {
+      const counterRef = doc(db, "counters", "faults");
+      const nextNum = await runTransaction(db, async (tx) => {
+        const counterSnap = await tx.get(counterRef);
+        const current = counterSnap.exists() ? (counterSnap.data().lastNumber || 0) : 0;
+        const updated = current + 1;
+        tx.set(counterRef, { lastNumber: updated }, { merge: true });
+        return updated;
+      });
+      return `F-${String(nextNum).padStart(4, "0")}`;
+    }
+
+    async function createFault({ maquina, tipo, descripcion, accionRecomendada }) {
+      try {
+        const faultId = await getNextFaultId();
+        const now = Date.now();
+        await setDoc(doc(db, "faults", faultId), {
+          id: faultId,
+          maquina,
+          tipo,
+          descripcion,
+          accionRecomendada,
+          estado: "activa",
+          tecnicoId: null,
+          tecnicoNombre: null,
+          creadaEnMs: now,
+          asignadaEnMs: null,
+          resueltaEnMs: null
+        });
+        showToast(`Falla ${faultId} registrada en ${maquina}`);
+      } catch (err) {
+        console.error("Error creating fault:", err);
+        showToast("Error al registrar falla. Revisa tu conexión a Firebase.");
+      }
+    }
+
+    async function assignTechnicianToFault(faultId, techId) {
+      if (!techId) {
+        showToast("Selecciona un técnico de la lista.");
+        return;
+      }
+
+      const tech = technicians.find((t) => t.id === techId);
+      if (!tech) return;
+
+      const currentFault = allFaults.find((f) => f.id === faultId);
+      if (currentFault && currentFault.tecnicoId === techId) {
+        showToast(`La falla ${faultId} ya está asignada a ${tech.nombre}.`);
+        return;
+      }
+
+      // Enforce queue limit: max 1 active + 2 queued = 3 total unresolved faults
+      const techFaults = getTechAssignedFaults(techId);
+      if (techFaults.length >= 3) {
+        showToast(`${tech.nombre} ya alcanzó el máximo (1 activa + 2 en cola).`);
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, "faults", faultId), {
+          tecnicoId: tech.id,
+          tecnicoNombre: tech.nombre,
+          asignadaEnMs: Date.now()
+        });
+        await updateDoc(doc(db, "technicians", tech.id), {
+          estado: "Ocupado"
+        });
+        showToast(`Falla ${faultId} asignada a ${tech.nombre}`);
+      } catch (err) {
+        console.error("Error assigning technician:", err);
+        showToast("No se pudo asignar el técnico.");
+      }
+    }
+
+    function startRealtimeListeners() {
+      // Listen to technicians collection
+      onSnapshot(
+        collection(db, "technicians"),
+        (snapshot) => {
+          isConnected = true;
+          syncStatusEl.textContent = "● Sincronizado en tiempo real con Firebase";
+          syncStatusEl.classList.remove("error");
+
+          technicians = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => a.id.localeCompare(b.id));
+
+          renderAll();
+        },
+        (err) => {
+          console.error("Firestore technicians listener error:", err);
+          syncStatusEl.textContent = "● Error de conexión con Firebase Firestore";
+          syncStatusEl.classList.add("error");
+        }
+      );
+
+      // Listen to faults collection
+      onSnapshot(
+        collection(db, "faults"),
+        async (snapshot) => {
+          allFaults = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+          // Keep technician document 'estado' field synchronized in Firestore
+          for (const tech of technicians) {
+            const count = getTechAssignedFaults(tech.id).length;
+            const expectedStatus = count > 0 ? "Ocupado" : "Libre";
+            if (tech.estado !== expectedStatus) {
+              updateDoc(doc(db, "technicians", tech.id), { estado: expectedStatus }).catch(() => {});
+            }
+          }
+
+          renderAll();
+        },
+        (err) => {
+          console.error("Firestore faults listener error:", err);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderKPIs();
+      renderTechniciansPanel();
+      renderMachinesStatus();
+      renderActiveFaults();
+      renderHistoryTable();
+    }
+
+    function renderKPIs() {
+      const active = getActiveFaults();
+      const resolved = getResolvedFaults();
+      const affectedMachines = new Set(active.map((f) => f.maquina));
+
+      const kpiAct = document.getElementById("kpiActivas");
+      kpiAct.textContent = active.length;
+      kpiAct.style.color = active.length > 0 ? "var(--alert)" : "var(--text)";
+
+      document.getElementById("kpiAfectadas").textContent = affectedMachines.size;
+      document.getElementById("kpiResueltas").textContent = resolved.length;
+    }
+
+    function renderTechniciansPanel() {
+      const list = technicians.length > 0 ? technicians : PRELOADED_TECHNICIANS;
+      techniciansContainer.innerHTML = list
+        .map((tech) => {
+          const assigned = getTechAssignedFaults(tech.id);
+          const isBusy = assigned.length > 0;
+          const badgeClass = isBusy ? "badge-ocupado" : "badge-libre";
+          const badgeText = isBusy ? "Ocupado" : "Libre";
+
+          let queueHtml = "";
+          if (isBusy) {
+            const items = assigned.map((f, idx) => {
+              const role = idx === 0 ? "En atención" : `En cola #${idx}`;
+              return `<div>• <strong>${role}:</strong> ${f.id} (${f.maquina})</div>`;
+            });
+            queueHtml = `<div class="tech-queue-info">${items.join("")}</div>`;
+          }
+
+          return `
+            <div class="tech-item">
+              <div class="tech-row">
+                <div>
+                  <div class="tech-name">${tech.nombre}</div>
+                  <div class="tech-spec">${tech.especialidad || "Mantenimiento Industrial"}</div>
+                </div>
+                <span class="badge-status ${badgeClass}">${badgeText}</span>
+              </div>
+              ${queueHtml}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMachinesStatus() {
+      const active = getActiveFaults();
+      const machines = Object.keys(CATALOGO_MAQUINAS);
+
+      machinesStatusContainer.innerHTML = machines
+        .map((m) => {
+          const count = active.filter((f) => f.maquina === m).length;
+          const color = count > 0 ? "var(--alert)" : "var(--ok)";
+          const label = count > 0
+            ? `${count} falla${count > 1 ? "s" : ""} activa${count > 1 ? "s" : ""}`
+            : "Operativa";
+
+          return `
+            <div class="machine-row">
+              <span><span class="dot" style="background: ${color};"></span>${m}</span>
+              <span style="color: ${count > 0 ? "var(--alert)" : "var(--muted)"}; font-weight: ${count > 0 ? "700" : "400"};">
+                ${label}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    /**
+     * Builds technician <option> list respecting the exact assignment rules:
+     * - Free technicians ("Libre") always appear first as "Recomendado".
+     * - Busy technicians ("Ocupado") remain available below; when ALL technicians
+     *   are "Ocupado", each technician may hold at most 2 additional queued
+     *   assignments (1 active + 2 queued = 3 total).
+     */
+    function buildTechnicianOptionsHtml(selectedTechId) {
+      const list = technicians.length > 0 ? technicians : PRELOADED_TECHNICIANS;
+      const enriched = list.map((t) => {
+        const assigned = getTechAssignedFaults(t.id);
+        return {
+          ...t,
+          count: assigned.length,
+          isFree: assigned.length === 0
+        };
+      });
+
+      const anyFree = enriched.some((t) => t.isFree);
+
+      // Sort: Free technicians first (alphabetical), then Busy technicians by lowest load
+      enriched.sort((a, b) => {
+        if (a.isFree !== b.isFree) return a.isFree ? -1 : 1;
+        if (a.count !== b.count) return a.count - b.count;
+        return a.nombre.localeCompare(b.nombre);
+      });
+
+      let html = `<option value="">-- Seleccionar técnico --</option>`;
+
+      for (const t of enriched) {
+        const isSelected = t.id === selectedTechId ? "selected" : "";
+        // Max 1 active + 2 queued = 3 unresolved faults
+        const maxReached = t.count >= 3;
+        const disabledAttr = maxReached && t.id !== selectedTechId ? "disabled" : "";
+
+        let label = "";
+        if (t.isFree) {
+          label = `★ [Recomendado] ${t.nombre} — Libre`;
+        } else {
+          const queuedCount = Math.max(0, t.count - 1);
+          const loadDetail = queuedCount === 0
+            ? "1 activa · 0/2 en cola"
+            : `1 activa + ${queuedCount}/2 en cola`;
+          const capNote = maxReached ? " [COLA LLENA]" : (!anyFree ? " [Disponible en cola]" : "");
+          label = `${t.nombre} — Ocupado (${loadDetail})${capNote}`;
+        }
+
+        html += `<option value="${t.id}" ${isSelected} ${disabledAttr}>${label}</option>`;
+      }
+
+      return html;
+    }
+
+    function renderActiveFaults() {
+      const active = getActiveFaults();
+
+      if (active.length === 0) {
+        activeFaultsContainer.innerHTML = `
+          <div class="empty-box">
+            <div class="check">✔</div>
+            <div>Sin fallas activas · operación normal</div>
+          </div>
+        `;
+        return;
+      }
+
+      activeFaultsContainer.innerHTML = active
+        .map((falla) => {
+          const detectedDate = new Date(falla.creadaEnMs || Date.now());
+          const detectedTime = detectedDate.toLocaleTimeString("es-CL", { hour12: false });
+          const elapsed = formatDuration((Date.now() - (falla.creadaEnMs || Date.now())) / 1000);
+
+          let pillHtml = "";
+          if (falla.tecnicoId) {
+            const techQueue = getTechAssignedFaults(falla.tecnicoId);
+            const pos = techQueue.findIndex((item) => item.id === falla.id);
+            const queueTag = pos <= 0 ? "En atención" : `En cola #${pos}`;
+            pillHtml = `<span class="assigned-pill assigned">👷 Asignado a: ${falla.tecnicoNombre} (${queueTag})</span>`;
+          } else {
+            pillHtml = `<span class="assigned-pill unassigned">⚠ Sin técnico asignado</span>`;
+          }
+
+          return `
+            <article class="fault-card" data-fault-id="${falla.id}">
+              <div class="fault-top">
+                <div style="flex: 1;">
+                  <div class="fault-machine">${falla.maquina}</div>
+                  <div class="fault-meta">
+                    <span class="fault-type">${falla.tipo}</span>
+                    <span class="fault-id-badge">ID: ${falla.id}</span>
+                  </div>
+                  <div class="fault-desc">${falla.descripcion}</div>
+                  <div class="fault-action"><strong>Acción recomendada:</strong> ${falla.accionRecomendada}</div>
+                </div>
+
+                <div class="fault-timer">
+                  <div class="detected">Detectada ${detectedTime}</div>
+                  <div class="elapsed" data-created-ms="${falla.creadaEnMs || Date.now()}">⏱ ${elapsed}</div>
+                </div>
+              </div>
+
+              <div class="assign-box">
+                ${pillHtml}
+                <div class="assign-controls">
+                  <select class="tech-select" data-fault-id="${falla.id}">
+                    ${buildTechnicianOptionsHtml(falla.tecnicoId)}
+                  </select>
+                  <button type="button" class="btn-ok btn-assign" data-fault-id="${falla.id}">
+                    ${falla.tecnicoId ? "Reasignar técnico" : "Asignar técnico"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      // Bind assignment button handlers
+      document.querySelectorAll(".btn-assign").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const faultId = btn.getAttribute("data-fault-id");
+          const selectEl = document.querySelector(`.tech-select[data-fault-id="${faultId}"]`);
+          if (selectEl) {
+            assignTechnicianToFault(faultId, selectEl.value);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. HISTORY MODAL & CSV EXPORT
+    // =========================================================================
+    function getFilteredHistoryRows() {
+      const search = document.getElementById("inpHistorySearch").value.trim().toLowerCase();
+      const sorted = [...allFaults].sort((a, b) => (b.creadaEnMs || 0) - (a.creadaEnMs || 0));
+
+      return sorted.filter((f) => {
+        const isResolved = f.estado === "resuelta";
+        if (historyFilter === "Activas" && isResolved) return false;
+        if (historyFilter === "Resueltas" && !isResolved) return false;
+
+        if (!search) return true;
+        const haystack = `${f.id} ${f.maquina} ${f.tipo} ${f.tecnicoNombre || ""}`.toLowerCase();
+        return haystack.includes(search);
+      });
+    }
+
+    function renderHistoryTable() {
+      const rows = getFilteredHistoryRows();
+      const tbody = document.getElementById("historyTableBody");
+
+      tbody.innerHTML = rows
+        .map((f, idx) => {
+          const isResolved = f.estado === "resuelta";
+          const endMs = isResolved ? (f.resueltaEnMs || Date.now()) : Date.now();
+          const dur = formatDuration((endMs - (f.creadaEnMs || Date.now())) / 1000);
+          const statusColor = isResolved ? "var(--ok)" : "var(--alert)";
+          const statusText = isResolved ? "✔ Resuelta" : "● Activa";
+
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${f.id}</strong></td>
+              <td>${f.maquina}</td>
+              <td>${f.tipo}</td>
+              <td>${f.tecnicoNombre || "Sin asignar"}</td>
+              <td>${formatDateTime(f.creadaEnMs)}</td>
+              <td>${isResolved ? formatDateTime(f.resueltaEnMs) : "—"}</td>
+              <td>${dur}</td>
+              <td style="color: ${statusColor}; font-weight: 700;">${statusText}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const total = allFaults.length;
+      const resolvedCount = getResolvedFaults().length;
+      document.getElementById("historySummary").textContent =
+        `Total registradas: ${total} · Activas: ${total - resolvedCount} · Resueltas: ${resolvedCount}`;
+    }
+
+    function exportHistoryCsv() {
+      const rows = getFilteredHistoryRows();
+      const headers = ["N°", "ID de falla", "Máquina", "Falla", "Técnico asignado", "Detectada", "Resuelta", "Duración", "Estado"];
+      const csvLines = [headers.join(";")];
+
+      rows.forEach((f, idx) => {
+        const isResolved = f.estado === "resuelta";
+        const endMs = isResolved ? (f.resueltaEnMs || Date.now()) : Date.now();
+        const dur = formatDuration((endMs - (f.creadaEnMs || Date.now())) / 1000);
+        const line = [
+          idx + 1,
+          f.id,
+          `"${(f.maquina || "").replace(/"/g, '""')}"`,
+          `"${(f.tipo || "").replace(/"/g, '""')}"`,
+          `"${(f.tecnicoNombre || "Sin asignar").replace(/"/g, '""')}"`,
+          formatDateTime(f.creadaEnMs),
+          isResolved ? formatDateTime(f.resueltaEnMs) : "—",
+          dur,
+          isResolved ? "Resuelta" : "Activa"
+        ];
+        csvLines.push(line.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "historial_fallas.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Archivo historial_fallas.csv descargado.");
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & LIVE CLOCK / AUTO-SIMULATOR
+    // =========================================================================
+    document.getElementById("newFaultForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const maquina = selMachine.value;
+      const isCustom = selFaultType.value === "CUSTOM";
+      const tipo = isCustom
+        ? inpCustomTitle.value.trim()
+        : (CATALOGO_MAQUINAS[maquina][Number(selFaultType.value)]?.tipo || "Anomalía general");
+      const descripcion = txtFaultDesc.value.trim();
+      const accionRecomendada = txtFaultAction.value.trim();
+
+      if (!tipo || !descripcion) return;
+
+      const btn = document.getElementById("btnCreateFault");
+      btn.disabled = true;
+      await createFault({ maquina, tipo, descripcion, accionRecomendada });
+      btn.disabled = false;
+
+      if (isCustom) {
+        inpCustomTitle.value = "";
+      }
+    });
+
+    document.getElementById("btnSimular").addEventListener("click", async () => {
+      const machines = Object.keys(CATALOGO_MAQUINAS);
+      const randomMachine = machines[Math.floor(Math.random() * machines.length)];
+      const faults = CATALOGO_MAQUINAS[randomMachine];
+      const randomFault = faults[Math.floor(Math.random() * faults.length)];
+
+      await createFault({
+        maquina: randomMachine,
+        tipo: randomFault.tipo,
+        descripcion: randomFault.descripcion,
+        accionRecomendada: randomFault.accion
+      });
+    });
+
+    // History modal controls
+    const historyModal = document.getElementById("historyModal");
+    document.getElementById("btnHistorial").addEventListener("click", () => {
+      renderHistoryTable();
+      historyModal.classList.add("open");
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      historyModal.classList.remove("open");
+    });
+    historyModal.addEventListener("click", (e) => {
+      if (e.target === historyModal) historyModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        historyFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("btn-accent"));
+        btn.classList.add("btn-accent");
+        renderHistoryTable();
+      });
+    });
+
+    document.getElementById("inpHistorySearch").addEventListener("input", renderHistoryTable);
+    document.getElementById("btnExportCsv").addEventListener("click", exportHistoryCsv);
+
+    // 1-second tick for live clock, elapsed fault timers, and optional auto-simulator
+    setInterval(() => {
+      document.getElementById("clockText").textContent = formatDateTime(Date.now());
+
+      document.querySelectorAll(".elapsed[data-created-ms]").forEach((el) => {
+        const created = Number(el.getAttribute("data-created-ms"));
+        el.textContent = "⏱ " + formatDuration((Date.now() - created) / 1000);
+      });
+
+      const chkAuto = document.getElementById("chkAutoSim");
+      const countdownEl = document.getElementById("autoCountdown");
+      if (chkAuto.checked && isConnected) {
+        autoSimSeconds -= 1;
+        if (autoSimSeconds <= 0) {
+          document.getElementById("btnSimular").click();
+          autoSimSeconds = 45;
+        }
+        countdownEl.textContent = `Próxima falla automática en ${autoSimSeconds} s`;
+      } else {
+        autoSimSeconds = 45;
+        countdownEl.textContent = "Auto-simulación en pausa";
+      }
+    }, 1000);
+
+    // Boot application
+    initCatalogForm();
+    renderMachinesStatus();
+    seedTechniciansIfNeeded()
+      .catch((err) => console.warn("Initial technician seed skipped or offline:", err))
+      .finally(() => startRealtimeListeners());
+  </script>
+</body>
+</html>
